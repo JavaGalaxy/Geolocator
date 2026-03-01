@@ -29,11 +29,24 @@ class MainActivity : AppCompatActivity() {
         val factory = GeolocationViewModelFactory(repository)
         val viewModel: GeolocationViewModel by viewModels { factory }
 
-        btnSearch.setOnClickListener {
+        fun performSearch() {
             val ipAddress = etIpAddress.text.toString().trim()
-            if (ipAddress.isNotEmpty()) {
-                viewModel.searchGeolocation(ipAddress)
+
+            when {
+                ipAddress.isEmpty() -> {
+                    tvResults.text = "Please enter an IP address"
+                }
+                !isValidIpAddress(ipAddress) -> {
+                    tvResults.text = "Please enter a valid IP address (e.g., 8.8.8.8)"
+                }
+                else -> {
+                    viewModel.searchGeolocation(ipAddress)
+                }
             }
+        }
+
+        btnSearch.setOnClickListener {
+            performSearch()
         }
 
         viewModel.isLoading.observe(this) { isLoading ->
@@ -49,6 +62,20 @@ class MainActivity : AppCompatActivity() {
         viewModel.error.observe(this) { error ->
             if (error != null) {
                 tvResults.text = "Error: $error"
+            }
+        }
+    }
+
+    private fun isValidIpAddress(ip: String): Boolean {
+        val parts = ip.split(".")
+        if (parts.size != 4) return false
+
+        return parts.all { part ->
+            try {
+                val num = part.toInt()
+                num in 0..255
+            } catch (e: NumberFormatException) {
+                false
             }
         }
     }
