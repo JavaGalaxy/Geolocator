@@ -9,8 +9,13 @@ class GeolocationRepository(
 ) {
     suspend fun getGeolocation(ipAddress: String): GeolocationEntity? {
         val cachedLocalData = dao.getByIpAddress(ipAddress)
+
         if (cachedLocalData != null) {
-            return cachedLocalData
+            val fiveMinutesAgo = System.currentTimeMillis() - (5 * 60 * 1000)
+            if (cachedLocalData.timestamp > fiveMinutesAgo) {
+                return cachedLocalData
+            }
+            dao.deleteByIpAddress(ipAddress)
         }
 
         try {

@@ -18,6 +18,7 @@ data class GeolocationEntity(
     val zip: String?,
     val lat: Double?,
     val lon: Double?,
-    val timezone: String?
+    val timezone: String?,
+    val timestamp: Long = System.currentTimeMillis()
 
 )
